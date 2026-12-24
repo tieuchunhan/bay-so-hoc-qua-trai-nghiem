@@ -58,9 +58,7 @@ function repairExistingSystem() {
     '=ARRAYFORMULA(IF(I2:I="","",SWITCH(I2:I,"Trương Hồng Quang","01","Vũ Mạnh Đông","02","Vũ Việt Đức","03","Đặng Đình Đức","04","Đinh Gia Bảo","05","Hoàng Xuân Trường","06","Trần Mạnh Hà","07","Lương Minh Thiện Hoàng","08","Nguyễn Đăng Quyền","09","Phan Văn Thảo","10","Không xác định")))'
   );
 
-  data.getRange('A:A').setNumberFormat('dd/mm/yyyy hh:mm');
-  data.getRange('H:H').setNumberFormat('dd/mm/yyyy');
-  data.getRange('C:G').setNumberFormat('0');
+  // Bo qua dinh dang toan cot de tranh loi thao tac cot tren mot so giao dien Sheets.
 
   const daily = getOrCreateSheet_(ss, SHEET_DAILY);
   const weekly = getOrCreateSheet_(ss, SHEET_WEEKLY);
