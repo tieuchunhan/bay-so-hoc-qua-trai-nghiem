@@ -6,7 +6,7 @@
 3. Mở tệp `src/Code.gs` trên nhánh `feature/kiem-tra-cu-tru-blao` của GitHub, sao chép toàn bộ mã vào `Code.gs`.
 4. Chọn hàm `setupHeThong`, nhấn Run và cấp quyền.
 5. Trong Execution log, lấy link Google Form và link Google Sheets.
-6. Mở Form kiểm tra đủ 5 trường; gửi thử một vài phiếu.
+6. Mở Form kiểm tra đủ 6 trường; gửi thử một vài phiếu.
 7. Chia sẻ Sheet cho Ban Chỉ huy ở quyền Viewer; chỉ gửi Form cho CBCS.
 
 ## B. CBCS nhập số liệu
@@ -21,7 +21,7 @@
 - Ô B3 là ngày xem. Thay đổi B3 để xem số liệu của ngày bất kỳ.
 - B4 tự xác định ngày thứ Sáu đầu tuần chứa ngày đang xem.
 - Khối bên trái hiển thị số liệu ngày; khối bên phải hiển thị số liệu tuần.
-- Hai bảng bên dưới thể hiện kết quả theo từng CSKV.
+- Hai bảng bên dưới thể hiện kết quả theo từng CSKV, bao gồm số hồ sơ/tài liệu đã số hoá.
 - Các tab Tổng hợp ngày và Tổng hợp tuần là bảng tính nền, được Dashboard tham chiếu tự động.
 
 ## D. Đọc cảnh báo và hiểu số liệu
