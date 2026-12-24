@@ -135,17 +135,18 @@ function buildSummarySheet_(sheet, title, dateLabel) {
 }
 
 function buildDashboard_(dash) {
-  dash.getRange('A1').setValue("DASHBOARD KIỂM TRA CƯ TRÚ - CÔNG AN PHƯỜNG B'LAO")
-    .setFontWeight('bold').setFontSize(16);
-
-  dash.getRange('A3:B4').setValues([
-    ['Ngày xem (có thể thay đổi)', ''],
-    ['Tuần bắt đầu (Thứ Tư)', '']
-  ]);
+  // Tieu de va bo loc ngay/tuan
+  dash.getRange('A1').setValue("DASHBOARD ĐIỀU HÀNH KIỂM TRA CƯ TRÚ");
+  dash.getRange('A2').setValue("CÔNG AN PHƯỜNG B'Lao  |  Số liệu cập nhật tự động từ Google Form");
+  dash.getRange('A3').setValue('NGÀY XEM');
   dash.getRange('B3').setFormula('=TODAY()').setNumberFormat('dd/mm/yyyy');
+  dash.getRange('A4').setValue('TUẦN BẮT ĐẦU (THỨ TƯ)');
   dash.getRange('B4').setFormula('=B3-MOD(WEEKDAY(B3)-4,7)').setNumberFormat('dd/mm/yyyy');
+  dash.getRange('D3').setValue('CÁCH TÍNH');
+  dash.getRange('E3').setValue('Cộng dồn các lượt/đợt kiểm tra');
 
-  dash.getRange('A6:B6').setValues([['CHỈ TIÊU TRONG NGÀY', 'KẾT QUẢ']]);
+  // Cac chi so tong quan trong ngay
+  dash.getRange('A6:B6').setValues([['KẾT QUẢ TRONG NGÀY', 'GIÁ TRỊ']]);
   dash.getRange('A7:A11').setValues([
     ['Lượt hộ kiểm tra'], ['Lượt nhân khẩu'], ['Có mặt'],
     ['Vắng mặt'], ['Hồ sơ/tài liệu số hoá']
@@ -157,8 +158,11 @@ function buildDashboard_(dash) {
     ["='" + SHEET_DAILY + "'!F15"],
     ["='" + SHEET_DAILY + "'!G15"]
   ]);
+  dash.getRange('A12').setValue('Tỷ lệ có mặt');
+  dash.getRange('B12').setFormula('=IFERROR(B9/B8,0)').setNumberFormat('0.0%');
 
-  dash.getRange('D6:E6').setValues([['CHỈ TIÊU TRONG TUẦN', 'KẾT QUẢ']]);
+  // Cac chi so tong quan trong tuan
+  dash.getRange('D6:E6').setValues([['KẾT QUẢ TRONG TUẦN', 'GIÁ TRỊ']]);
   dash.getRange('D7:D11').setValues([
     ['Lượt hộ kiểm tra'], ['Lượt nhân khẩu'], ['Có mặt'],
     ['Vắng mặt'], ['Hồ sơ/tài liệu số hoá']
@@ -170,15 +174,31 @@ function buildDashboard_(dash) {
     ["='" + SHEET_WEEKLY + "'!F15"],
     ["='" + SHEET_WEEKLY + "'!G15"]
   ]);
+  dash.getRange('D12').setValue('Tỷ lệ có mặt');
+  dash.getRange('E12').setFormula('=IFERROR(E9/E8,0)').setNumberFormat('0.0%');
 
-  dash.getRange('A13').setValue('CHI TIẾT THEO CSKV - NGÀY ĐANG CHỌN').setFontWeight('bold');
+  // Kiem soat chat luong du lieu
+  dash.getRange('G6:H6').setValues([['KIỂM SOÁT DỮ LIỆU', 'SỐ LƯỢNG']]);
+  dash.getRange('G7:G9').setValues([
+    ['Phiếu hợp lệ'], ['Phiếu cần kiểm tra'], ['CSKV chưa nhận báo cáo']
+  ]);
+  dash.getRange('H7:H9').setFormulas([
+    ["=COUNTIF('" + SHEET_DATA + "'!J2:J,\\"Đúng\\")"],
+    ["=COUNTIF('" + SHEET_DATA + "'!J2:J,\\"Lệch\\")"],
+    ['=COUNTIF(A15:A24,0)']
+  ]);
+  dash.getRange('G10').setValue('Ghi chú');
+  dash.getRange('H10').setValue('Đối chiếu tổng nhân khẩu = có mặt + vắng mặt');
+
+  // Bang chi tiet ngay va tuan theo 10 CSKV
   dash.getRange('A14:G14').setValues([[
-    'Mã CSKV', 'Họ và tên', 'Lượt hộ', 'Lượt nhân khẩu',
+    'Mã CSKV', 'Họ và tên', 'Lượt hộ', 'Nhân khẩu',
     'Có mặt', 'Vắng mặt', 'Hồ sơ số hoá'
   ]]);
-  dash.getRange('H13').setValue('CHI TIẾT THEO CSKV - TUẦN ĐANG CHỌN').setFontWeight('bold');
+  dash.getRange('A13').setValue('CHI TIẾT THEO CSKV - NGÀY ĐANG CHỌN');
+  dash.getRange('H13').setValue('CHI TIẾT THEO CSKV - TUẦN ĐANG CHỌN');
   dash.getRange('H14:N14').setValues([[
-    'Mã CSKV', 'Họ và tên', 'Lượt hộ', 'Lượt nhân khẩu',
+    'Mã CSKV', 'Họ và tên', 'Lượt hộ', 'Nhân khẩu',
     'Có mặt', 'Vắng mặt', 'Hồ sơ số hoá'
   ]]);
 
@@ -198,16 +218,65 @@ function buildDashboard_(dash) {
   dash.getRange(15, 1, dailyDetail.length, 7).setFormulas(dailyDetail);
   dash.getRange(15, 8, weeklyDetail.length, 7).setFormulas(weeklyDetail);
 
-  dash.getRange('A26').setValue(
-    'Lưu ý: Số liệu cộng dồn theo từng lần/đợt kiểm tra, không phải số hộ hoặc nhân khẩu duy nhất. Mỗi lần/đợt kiểm tra gửi một phiếu.'
-  ).setWrap(true).setFontStyle('italic');
+  dash.getRange('A25:B25').setValues([['TOÀN ĐƠN VỊ', '']]);
+  dash.getRange('C25:G25').setFormulas([[
+    "='" + SHEET_DAILY + "'!C15", "='" + SHEET_DAILY + "'!D15",
+    "='" + SHEET_DAILY + "'!E15", "='" + SHEET_DAILY + "'!F15",
+    "='" + SHEET_DAILY + "'!G15"
+  ]]);
+  dash.getRange('H25:I25').setValues([['TOÀN ĐƠN VỊ', '']]);
+  dash.getRange('J25:N25').setFormulas([[
+    "='" + SHEET_WEEKLY + "'!C15", "='" + SHEET_WEEKLY + "'!D15",
+    "='" + SHEET_WEEKLY + "'!E15", "='" + SHEET_WEEKLY + "'!F15",
+    "='" + SHEET_WEEKLY + "'!G15"
+  ]]);
 
-  dash.getRange('A6:B6').setFontWeight('bold').setBackground('#d9ead3');
-  dash.getRange('D6:E6').setFontWeight('bold').setBackground('#d9ead3');
-  dash.getRange('A14:G14').setFontWeight('bold').setBackground('#d9ead3');
-  dash.getRange('H14:N14').setFontWeight('bold').setBackground('#d9ead3');
+  dash.getRange('A27').setValue('LƯU Ý: Số liệu cộng dồn theo từng lượt/đợt kiểm tra. Không đồng nhất với số hộ hoặc nhân khẩu duy nhất.');
+  dash.getRange('A28').setValue('Mỗi lần/đợt kiểm tra, CSKV gửi một phiếu. Phiếu có chênh lệch giữa tổng nhân khẩu và có mặt + vắng mặt cần được rà soát.');
+
+  // Dinh dang giao dien dashboard
+  dash.getRange('A1:N1').setBackground('#17365D').setFontColor('#FFFFFF')
+    .setFontWeight('bold').setFontSize(18).setVerticalAlignment('middle');
+  dash.getRange('A2:N2').setBackground('#DCE6F1').setFontColor('#44546A')
+    .setFontSize(10).setFontStyle('italic');
+  dash.getRange('A3:A4').setBackground('#1F4E78').setFontColor('#FFFFFF').setFontWeight('bold');
+  dash.getRange('B3:B4').setBackground('#FFF2CC').setFontWeight('bold').setHorizontalAlignment('center');
+  dash.getRange('D3:D3').setBackground('#1F4E78').setFontColor('#FFFFFF').setFontWeight('bold');
+  dash.getRange('E3:E3').setBackground('#E2F0D9').setFontColor('#385723');
+  dash.getRange('A6:B6').setBackground('#4472C4').setFontColor('#FFFFFF').setFontWeight('bold');
+  dash.getRange('D6:E6').setBackground('#70AD47').setFontColor('#FFFFFF').setFontWeight('bold');
+  dash.getRange('G6:H6').setBackground('#ED7D31').setFontColor('#FFFFFF').setFontWeight('bold');
+  dash.getRange('A7:B12').setBackground('#EAF1FB');
+  dash.getRange('D7:E12').setBackground('#EDF5E8');
+  dash.getRange('G7:H10').setBackground('#FCEDE3');
+  dash.getRange('B7:B12').setFontWeight('bold').setHorizontalAlignment('center');
+  dash.getRange('E7:E12').setFontWeight('bold').setHorizontalAlignment('center');
+  dash.getRange('H7:H9').setFontWeight('bold').setHorizontalAlignment('center');
+  dash.getRange('A13:G13').setBackground('#17365D').setFontColor('#FFFFFF').setFontWeight('bold');
+  dash.getRange('H13:N13').setBackground('#17365D').setFontColor('#FFFFFF').setFontWeight('bold');
+  dash.getRange('A14:G14').setBackground('#D9EAD3').setFontWeight('bold');
+  dash.getRange('H14:N14').setBackground('#D9EAD3').setFontWeight('bold');
+  dash.getRange('A25:G25').setBackground('#FFF2CC').setFontWeight('bold');
+  dash.getRange('H25:N25').setBackground('#FFF2CC').setFontWeight('bold');
+  dash.getRange('A27:N28').setFontColor('#666666').setFontStyle('italic').setWrap(true);
+  dash.getRange('A1:N28').setVerticalAlignment('middle');
+  dash.getRange('A1:N28').setFontFamily('Arial');
+  dash.setColumnWidth(1, 115);
+  dash.setColumnWidth(2, 185);
+  dash.setColumnWidths(3, 5, 105);
+  dash.setColumnWidth(8, 115);
+  dash.setColumnWidth(9, 185);
+  dash.setColumnWidths(10, 5, 105);
+  dash.setRowHeight(1, 38);
+  dash.setRowHeight(2, 24);
+  dash.setRowHeights(6, 7, 28);
+  dash.setRowHeight(13, 30);
+  dash.setRowHeight(14, 34);
+  dash.setRowHeights(15, 11, 27);
+  dash.setFrozenRows(4);
+  dash.getRange('C7:G25').setHorizontalAlignment('center');
+  dash.getRange('J7:N25').setHorizontalAlignment('center');
 }
-
 /**
  * Chuyen so cot thanh chu cot A, B, C...
  */
