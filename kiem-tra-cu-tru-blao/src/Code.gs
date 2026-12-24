@@ -68,6 +68,8 @@ function setupHeThong() {
 
   const dash = ss.insertSheet('Dashboard', 0);
   buildDashboard_(dash);
+  daily.getRange('B2').setFormula('=Dashboard!B3');
+  weekly.getRange('B2').setFormula('=Dashboard!B4');
 
   props.setProperties({
     FORM_ID: form.getId(),
