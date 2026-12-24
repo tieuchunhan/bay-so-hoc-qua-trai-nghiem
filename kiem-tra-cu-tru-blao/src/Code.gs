@@ -38,9 +38,7 @@ function repairExistingSystem() {
   data.getRange('H2').setFormula(
     '=ARRAYFORMULA(IF(A2:A="","",INT(A2:A)-MOD(WEEKDAY(INT(A2:A))-4,7)))'
   );
-  data.getRange('I2').setFormula(
-    '=ARRAYFORMULA(IF(B2:B="","",IFERROR(VLOOKUP(B2:B,{"Trương Hồng Quang","Trương Hồng Quang";"Vũ Mạnh Đông","Vũ Mạnh Đông";"Vũ Việt Đức","Vũ Việt Đức";"Đặng Đình Đức","Đặng Đình Đức";"Đinh Gia Bảo","Đinh Gia Bảo";"Hoàng Xuân Trường","Hoàng Xuân Trường";"Trần Mạnh Hà","Trần Mạnh Hà";"Lương Minh Thiện Hoàng","Lương Minh Thiện Hoàng";"Nguyễn Đăng Quyền","Nguyễn Đăng Quyền";"Phan Văn Thảo","Phan Văn Thảo"},2,FALSE),B2:B)))'
-  );
+  data.getRange('I2').setFormula(\n    '=ARRAYFORMULA(IF(B2:B="","",B2:B))'\n  );
   data.getRange('J2').setFormula(
     '=ARRAYFORMULA(IF(A2:A="","",IF(E2:E+F2:F=D2:D,"Đúng","Lệch")))'
   );
