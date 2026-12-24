@@ -42,22 +42,23 @@ function setupHeThong() {
   addInteger_(form, 'Tổng số nhân khẩu');
   addInteger_(form, 'Số nhân khẩu có mặt');
   addInteger_(form, 'Số nhân khẩu vắng mặt');
+  addInteger_(form, 'Số hồ sơ/tài liệu đã số hoá');
 
   form.setDestination(FormApp.DestinationType.SPREADSHEET, ss.getId());
   const responseSheet = waitForResponseSheet_(ss);
   responseSheet.setName('Dữ liệu nhập');
   responseSheet.setFrozenRows(1);
-  responseSheet.getRange(1, 1, 1, 9).setValues([[
+  responseSheet.getRange(1, 1, 1, 10).setValues([[
     'Thời gian gửi', 'Mã số CSKV', 'Số hộ', 'Tổng nhân khẩu',
-    'Có mặt', 'Vắng mặt', 'Tuần bắt đầu', 'Họ tên CSKV', 'Kiểm tra'
+    'Có mặt', 'Vắng mặt', 'Số hồ sơ/tài liệu đã số hoá', 'Tuần bắt đầu', 'Họ tên CSKV', 'Kiểm tra'
   ]]);
-  responseSheet.getRange('G2').setFormula('=ARRAYFORMULA(IF(A2:A="","",INT(A2:A)-MOD(WEEKDAY(INT(A2:A))-6,7)))');
-  responseSheet.getRange('H2').setFormula('=ARRAYFORMULA(IF(B2:B="","",SWITCH(B2:B,"01","Trương Hồng Quang","02","Vũ Mạnh Đông","03","Vũ Việt Đức","04","Đặng Đình Đức","05","Đinh Gia Bảo","06","Hoàng Xuân Trường","07","Trần Mạnh Hà","08","Lương Minh Thiện Hoàng","09","Nguyễn Đăng Quyền","10","Phan Văn Thảo","Không xác định")))');
-  responseSheet.getRange('I2').setFormula('=ARRAYFORMULA(IF(A2:A="","",IF(E2:E+F2:F=D2:D,"Đúng","Lệch")))');
+  responseSheet.getRange('H2').setFormula('=ARRAYFORMULA(IF(A2:A="","",INT(A2:A)-MOD(WEEKDAY(INT(A2:A))-6,7)))');
+  responseSheet.getRange('I2').setFormula('=ARRAYFORMULA(IF(B2:B="","",SWITCH(B2:B,"01","Trương Hồng Quang","02","Vũ Mạnh Đông","03","Vũ Việt Đức","04","Đặng Đình Đức","05","Đinh Gia Bảo","06","Hoàng Xuân Trường","07","Trần Mạnh Hà","08","Lương Minh Thiện Hoàng","09","Nguyễn Đăng Quyền","10","Phan Văn Thảo","Không xác định")))');
+  responseSheet.getRange('J2').setFormula('=ARRAYFORMULA(IF(A2:A="","",IF(E2:E+F2:F=D2:D,"Đúng","Lệch")))');
   responseSheet.getRange('A:A').setNumberFormat('dd/mm/yyyy hh:mm');
-  responseSheet.getRange('G:G').setNumberFormat('dd/mm/yyyy');
-  responseSheet.getRange('C:F').setNumberFormat('0');
-  responseSheet.autoResizeColumns(1, 9);
+  responseSheet.getRange('H:H').setNumberFormat('dd/mm/yyyy');
+  responseSheet.getRange('C:G').setNumberFormat('0');
+  responseSheet.autoResizeColumns(1, 10);
 
   const daily = ss.insertSheet('Tổng hợp ngày');
   buildSummarySheet_(daily, 'TỔNG HỢP KẾT QUẢ KIỂM TRA CƯ TRÚ THEO NGÀY', 'Ngày xem');
@@ -109,54 +110,54 @@ function buildSummarySheet_(sheet, title, dateLabel) {
   sheet.getRange('A2').setValue(dateLabel);
   if (dateLabel === 'Ngày xem') sheet.getRange('B2').setFormula('=TODAY()');
   sheet.getRange('B2').setNumberFormat('dd/mm/yyyy');
-  sheet.getRange('A4:F4').setValues([['Mã CSKV','Họ và tên','Lượt hộ kiểm tra','Lượt nhân khẩu','Có mặt','Vắng mặt']]);
+  sheet.getRange('A4:G4').setValues([['Mã CSKV','Họ và tên','Lượt hộ kiểm tra','Lượt nhân khẩu','Có mặt','Vắng mặt','Hồ sơ/tài liệu số hoá']]);
   CSKV.forEach((person, i) => {
     const row = i + 5;
     sheet.getRange(row, 1, 1, 2).setValues([[person[0], person[1]]]);
     const criteria = dateLabel === 'Ngày xem'
       ? `'Dữ liệu nhập'!$A:$A,">="&$B$2,'Dữ liệu nhập'!$A:$A,"<"&$B$2+1`
       : `'Dữ liệu nhập'!$A:$A,">="&$B$2,'Dữ liệu nhập'!$A:$A,"<"&$B$2+7`;
-    for (let col = 3; col <= 6; col++) {
+    for (let col = 3; col <= 7; col++) {
       const sourceCol = columnLetter_(col);
       sheet.getRange(row, col).setFormula(`=SUMIFS('Dữ liệu nhập'!$${sourceCol}:$${sourceCol},'Dữ liệu nhập'!$B:$B,$A${row},${criteria})`);
     }
   });
   sheet.getRange('A15:B15').merge().setValue('TOÀN ĐƠN VỊ');
-  sheet.getRange('C15:F15').setFormulas([['=SUM(C5:C14)','=SUM(D5:D14)','=SUM(E5:E14)','=SUM(F5:F14)']]);
-  sheet.getRange('A4:F4').setFontWeight('bold').setBackground('#d9ead3');
-  sheet.getRange('A15:F15').setFontWeight('bold').setBackground('#fff2cc');
+  sheet.getRange('C15:G15').setFormulas([['=SUM(C5:C14)','=SUM(D5:D14)','=SUM(E5:E14)','=SUM(F5:F14)','=SUM(G5:G14)']]);
+  sheet.getRange('A4:G4').setFontWeight('bold').setBackground('#d9ead3');
+  sheet.getRange('A15:G15').setFontWeight('bold').setBackground('#fff2cc');
   sheet.setFrozenRows(4);
   sheet.autoResizeColumns(1, 6);
 }
 
 function buildDashboard_(dash) {
-  dash.getRange('A1:M1').merge()
+  dash.getRange('A1:N1').merge()
     .setValue("DASHBOARD KIỂM TRA CƯ TRÚ - CÔNG AN PHƯỜNG B'LAO")
     .setFontWeight('bold').setFontSize(16);
   dash.getRange('A3:B4').setValues([['Ngày xem', ''], ['Tuần bắt đầu (Thứ Sáu)', '']]);
   dash.getRange('B3').setFormula('=TODAY()').setNumberFormat('dd/mm/yyyy');
   dash.getRange('B4').setFormula('=B3-MOD(WEEKDAY(B3)-6,7)').setNumberFormat('dd/mm/yyyy');
   dash.getRange('A6:B6').setValues([['CHỈ TIÊU TRONG NGÀY', 'KẾT QUẢ']]);
-  dash.getRange('A7:A10').setValues([['Lượt hộ kiểm tra'],['Lượt nhân khẩu'],['Có mặt'],['Vắng mặt']]);
-  dash.getRange('B7:B10').setFormulas([
+  dash.getRange('A7:A11').setValues([['Lượt hộ kiểm tra'],['Lượt nhân khẩu'],['Có mặt'],['Vắng mặt'],['Hồ sơ/tài liệu số hoá']]);
+  dash.getRange('B7:B11').setFormulas([
     ["='Tổng hợp ngày'!C15"],["='Tổng hợp ngày'!D15"],
-    ["='Tổng hợp ngày'!E15"],["='Tổng hợp ngày'!F15"]
+    ["='Tổng hợp ngày'!E15"],["='Tổng hợp ngày'!F15"],["='Tổng hợp ngày'!G15"]
   ]);
   dash.getRange('D6:E6').setValues([['CHỈ TIÊU TRONG TUẦN', 'KẾT QUẢ']]);
-  dash.getRange('D7:D10').setValues([['Lượt hộ kiểm tra'],['Lượt nhân khẩu'],['Có mặt'],['Vắng mặt']]);
-  dash.getRange('E7:E10').setFormulas([
+  dash.getRange('D7:D11').setValues([['Lượt hộ kiểm tra'],['Lượt nhân khẩu'],['Có mặt'],['Vắng mặt'],['Hồ sơ/tài liệu số hoá']]);
+  dash.getRange('E7:E11').setFormulas([
     ["='Tổng hợp tuần'!C15"],["='Tổng hợp tuần'!D15"],
-    ["='Tổng hợp tuần'!E15"],["='Tổng hợp tuần'!F15"]
+    ["='Tổng hợp tuần'!E15"],["='Tổng hợp tuần'!F15"],["='Tổng hợp tuần'!G15"]
   ]);
 
-  dash.getRange('A13:F13').merge().setValue('CHI TIẾT THEO CSKV - NGÀY ĐANG CHỌN');
-  dash.getRange('A14:F14').setValues([['Mã CSKV','Họ và tên','Lượt hộ','Lượt nhân khẩu','Có mặt','Vắng mặt']]);
-  dash.getRange('H13:M13').merge().setValue('CHI TIẾT THEO CSKV - TUẦN ĐANG CHỌN');
-  dash.getRange('H14:M14').setValues([['Mã CSKV','Họ và tên','Lượt hộ','Lượt nhân khẩu','Có mặt','Vắng mặt']]);
+  dash.getRange('A13:G13').merge().setValue('CHI TIẾT THEO CSKV - NGÀY ĐANG CHỌN');
+  dash.getRange('A14:G14').setValues([['Mã CSKV','Họ và tên','Lượt hộ','Lượt nhân khẩu','Có mặt','Vắng mặt','Hồ sơ số hoá']]);
+  dash.getRange('H13:N13').merge().setValue('CHI TIẾT THEO CSKV - TUẦN ĐANG CHỌN');
+  dash.getRange('H14:N14').setValues([['Mã CSKV','Họ và tên','Lượt hộ','Lượt nhân khẩu','Có mặt','Vắng mặt','Hồ sơ số hoá']]);
   for (let i = 0; i < CSKV.length; i++) {
     const r = 15 + i;
     const source = 5 + i;
-    for (let c = 0; c < 6; c++) {
+    for (let c = 0; c < 7; c++) {
       dash.getRange(r, 1 + c).setFormula(`='Tổng hợp ngày'!${columnLetter_(1+c)}${source}`);
       dash.getRange(r, 8 + c).setFormula(`='Tổng hợp tuần'!${columnLetter_(1+c)}${source}`);
     }
@@ -164,12 +165,12 @@ function buildDashboard_(dash) {
 
   dash.getRange('A6:B6').setFontWeight('bold').setBackground('#d9ead3');
   dash.getRange('D6:E6').setFontWeight('bold').setBackground('#d9ead3');
-  dash.getRange('A14:F14').setFontWeight('bold').setBackground('#d9ead3');
-  dash.getRange('H14:M14').setFontWeight('bold').setBackground('#d9ead3');
-  dash.getRange('A13:F13').setFontWeight('bold');
-  dash.getRange('H13:M13').setFontWeight('bold');
-  dash.getRange('A25:M25').merge().setValue('Lưu ý: “Lượt hộ/nhân khẩu” là số liệu cộng dồn theo từng lần kiểm tra, không phải số hộ hoặc nhân khẩu duy nhất. Mỗi lần/đợt kiểm tra gửi một phiếu.');
-  dash.getRange('A25').setWrap(true).setFontStyle('italic');
+  dash.getRange('A14:G14').setFontWeight('bold').setBackground('#d9ead3');
+  dash.getRange('H14:N14').setFontWeight('bold').setBackground('#d9ead3');
+  dash.getRange('A13:G13').setFontWeight('bold');
+  dash.getRange('H13:N13').setFontWeight('bold');
+  dash.getRange('A26:N26').merge().setValue('Lưu ý: “Lượt hộ/nhân khẩu” là số liệu cộng dồn theo từng lần kiểm tra, không phải số hộ hoặc nhân khẩu duy nhất. Số hồ sơ/tài liệu số hoá là tổng số nhập ở các phiếu trong kỳ. Mỗi lần/đợt kiểm tra gửi một phiếu.');
+  dash.getRange('A26').setWrap(true).setFontStyle('italic');
   dash.setFrozenRows(4);
   dash.autoResizeColumns(1, 13);
   dash.setColumnWidth(2, 190);
@@ -184,7 +185,7 @@ function onEdit(e) {
   if (!(date instanceof Date) || isNaN(date.getTime())) return;
   const ss = e.source;
   ss.getSheetByName('Tổng hợp ngày').getRange('B2').setValue(date);
-  ss.getSheetByName('Tổng hợp tuần').getRange('B2').setValue(date.getTime() - ((date.getDay() + 6) % 7) * 86400000);
+  ss.getSheetByName('Tổng hợp tuần').getRange('B2').setValue(new Date(date.getFullYear(), date.getMonth(), date.getDate() - ((date.getDay() + 2) % 7)));
 }
 
 function columnLetter_(column) {
