@@ -5,7 +5,7 @@ Bộ công cụ tạo Google Form và Google Sheets để 10 CSKV nhập số li
 ## Chức năng
 - Google Form tối giản: mã CSKV, số hộ, tổng nhân khẩu, có mặt, vắng mặt.
 - Mỗi lần/đợt kiểm tra gửi một phiếu; không ghi đè dữ liệu cũ.
-- Google Sheets tự ghi thời gian, tự nhận diện họ tên CSKV, tính tuần từ thứ Hai đến Chủ nhật.
+- Google Sheets tự ghi thời gian, tự nhận diện họ tên CSKV, tính tuần từ thứ Sáu đến thứ Năm.
 - Dashboard có số liệu trong ngày và trong tuần; đổi ngày xem tại ô `Dashboard!B3`.
 - Bảng chi tiết theo từng CSKV cho cả ngày và tuần.
 - Cột kiểm tra cảnh báo khi Có mặt + Vắng mặt khác Tổng nhân khẩu.
