@@ -1,6 +1,7 @@
 /**
- * Theo doi kiem tra cu tru - Cong an phuong B'Lao
- * Chay ham setupHeThong() mot lan de tao Google Form va Google Sheets.
+ * THEO DOI KIEM TRA CU TRU - CONG AN PHUONG B'LAO
+ * Chay setupHeThong() mot lan de tao Google Form va Google Sheets.
+ * Dashboard: chon ngay tai Dashboard!B3; tu dong tinh ngay va tuan (Thu Hai-Chu Nhat).
  */
 const CSKV = [
   ['01', 'Trương Hồng Quang'],
@@ -18,12 +19,14 @@ const CSKV = [
 function setupHeThong() {
   const props = PropertiesService.getScriptProperties();
   if (props.getProperty('FORM_ID') && props.getProperty('SPREADSHEET_ID')) {
-    throw new Error('He thong da duoc tao. Xem ID trong Script Properties de tranh tao trung lap.');
+    throw new Error('He thong da duoc tao. Khong chay lai de tranh tao Form/Sheet trung lap.');
   }
 
   const ss = SpreadsheetApp.create("Theo dõi kiểm tra cư trú - Công an phường B'Lao");
+  ss.setSpreadsheetTimeZone('Asia/Ho_Chi_Minh');
+
   const form = FormApp.create("BÁO CÁO KIỂM TRA CƯ TRÚ HẰNG NGÀY - CÔNG AN PHƯỜNG B'Lao");
-  form.setDescription('CBCS nhập số liệu sau mỗi lần hoặc mỗi đợt kiểm tra. Không nhập thông tin định danh hoặc nội dung chi tiết về người dân.');
+  form.setDescription('CBCS nhập số liệu sau mỗi lần hoặc mỗi đợt kiểm tra. Không nhập họ tên, số định danh, địa chỉ hoặc thông tin chi tiết của người dân.');
   form.setConfirmationMessage('Đã ghi nhận số liệu. Cảm ơn đồng chí!');
   form.setCollectEmail(false);
   form.setLimitOneResponsePerUser(false);
@@ -35,15 +38,13 @@ function setupHeThong() {
     .setRequired(true)
     .setHelpText('01 Trương Hồng Quang; 02 Vũ Mạnh Đông; 03 Vũ Việt Đức; 04 Đặng Đình Đức; 05 Đinh Gia Bảo; 06 Hoàng Xuân Trường; 07 Trần Mạnh Hà; 08 Lương Minh Thiện Hoàng; 09 Nguyễn Đăng Quyền; 10 Phan Văn Thảo.');
 
-  addNumber_(form, 'Số hộ đã kiểm tra');
-  addNumber_(form, 'Tổng số nhân khẩu');
-  addNumber_(form, 'Số nhân khẩu có mặt');
-  addNumber_(form, 'Số nhân khẩu vắng mặt');
+  addInteger_(form, 'Số hộ đã kiểm tra');
+  addInteger_(form, 'Tổng số nhân khẩu');
+  addInteger_(form, 'Số nhân khẩu có mặt');
+  addInteger_(form, 'Số nhân khẩu vắng mặt');
 
   form.setDestination(FormApp.DestinationType.SPREADSHEET, ss.getId());
-  Utilities.sleep(1500);
-
-  const responseSheet = ss.getSheets().find(s => /Form Responses|Câu trả lời biểu mẫu/i.test(s.getName())) || ss.getSheets()[0];
+  const responseSheet = waitForResponseSheet_(ss);
   responseSheet.setName('Dữ liệu nhập');
   responseSheet.setFrozenRows(1);
   responseSheet.getRange(1, 1, 1, 9).setValues([[
@@ -58,66 +59,15 @@ function setupHeThong() {
   responseSheet.getRange('C:F').setNumberFormat('0');
   responseSheet.autoResizeColumns(1, 9);
 
-  const summary = ss.insertSheet('Tổng hợp tuần');
-  summary.getRange('A1').setValue('TỔNG HỢP KẾT QUẢ KIỂM TRA CƯ TRÚ THEO TUẦN');
-  summary.getRange('A2').setValue('Tuần bắt đầu (Thứ Hai)');
-  summary.getRange('B2').setFormula('=TODAY()-WEEKDAY(TODAY(),2)+1');
-  summary.getRange('B2').setNumberFormat('dd/mm/yyyy');
-  summary.getRange('A4:F4').setValues([['Mã CSKV','Họ và tên','Số hộ','Tổng nhân khẩu','Có mặt','Vắng mặt']]);
-  CSKV.forEach((person, i) => {
-    const row = i + 5;
-    summary.getRange(row, 1, 1, 2).setValues([[person[0], person[1]]]);
-    summary.getRange(row, 3).setFormula(`=SUMIFS('Dữ liệu nhập'!$C:$C,'Dữ liệu nhập'!$B:$B,$A${row},'Dữ liệu nhập'!$A:$A,">="&$B$2,'Dữ liệu nhập'!$A:$A,"<"&$B$2+7)`);
-    summary.getRange(row, 4).setFormula(`=SUMIFS('Dữ liệu nhập'!$D:$D,'Dữ liệu nhập'!$B:$B,$A${row},'Dữ liệu nhập'!$A:$A,">="&$B$2,'Dữ liệu nhập'!$A:$A,"<"&$B$2+7)`);
-    summary.getRange(row, 5).setFormula(`=SUMIFS('Dữ liệu nhập'!$E:$E,'Dữ liệu nhập'!$B:$B,$A${row},'Dữ liệu nhập'!$A:$A,">="&$B$2,'Dữ liệu nhập'!$A:$A,"<"&$B$2+7)`);
-    summary.getRange(row, 6).setFormula(`=SUMIFS('Dữ liệu nhập'!$F:$F,'Dữ liệu nhập'!$B:$B,$A${row},'Dữ liệu nhập'!$A:$A,">="&$B$2,'Dữ liệu nhập'!$A:$A,"<"&$B$2+7)`);
-  });
-  summary.getRange('A15:B15').merge().setValue('TOÀN ĐƠN VỊ');
-  summary.getRange('C15:F15').setFormulas([['=SUM(C5:C14)','=SUM(D5:D14)','=SUM(E5:E14)','=SUM(F5:F14)']]);
-  summary.getRange('A1:F1').merge().setFontWeight('bold').setFontSize(14);
-  summary.getRange('A4:F4').setFontWeight('bold').setBackground('#d9ead3');
-  summary.getRange('A15:F15').setFontWeight('bold').setBackground('#fff2cc');
-  summary.setFrozenRows(4);
-  summary.autoResizeColumns(1, 6);
+  const daily = ss.insertSheet('Tổng hợp ngày');
+  buildSummarySheet_(daily, 'TỔNG HỢP KẾT QUẢ KIỂM TRA CƯ TRÚ THEO NGÀY', 'Ngày xem');
+
+  const weekly = ss.insertSheet('Tổng hợp tuần');
+  buildSummarySheet_(weekly, 'TỔNG HỢP KẾT QUẢ KIỂM TRA CƯ TRÚ THEO TUẦN', 'Tuần bắt đầu (Thứ Hai)');
+  weekly.getRange('B2').setFormula('=TODAY()-WEEKDAY(TODAY(),2)+1');
 
   const dash = ss.insertSheet('Dashboard', 0);
-  dash.getRange('A1:F1').merge().setValue("DASHBOARD KIỂM TRA CƯ TRÚ - CÔNG AN PHƯỜNG B'Lao");
-  dash.getRange('A1').setFontWeight('bold').setFontSize(16);
-  dash.getRange('A3:B3').setValues([['Tuần bắt đầu','']]);
-  dash.getRange('B3').setFormula("='Tổng hợp tuần'!B2").setNumberFormat('dd/mm/yyyy');
-  dash.getRange('A5:B9').setValues([
-    ['Chỉ tiêu','Kết quả'],
-    ['Tổng số hộ',''],
-    ['Tổng nhân khẩu',''],
-    ['Có mặt',''],
-    ['Vắng mặt','']
-  ]);
-  dash.getRange('B6:B9').setFormulas([
-    ["='Tổng hợp tuần'!C15"],
-    ["='Tổng hợp tuần'!D15"],
-    ["='Tổng hợp tuần'!E15"],
-    ["='Tổng hợp tuần'!F15"]
-  ]);
-  dash.getRange('A5:B5').setFontWeight('bold').setBackground('#d9ead3');
-  dash.getRange('A12').setValue('KẾT QUẢ THEO TỪNG CSKV');
-  dash.getRange('A13:F13').setFormula("='Tổng hợp tuần'!A4");
-  dash.getRange('A14:F23').setFormula("='Tổng hợp tuần'!A5");
-  // Rebuild dashboard table with direct cell links.
-  for (let r = 0; r < 10; r++) {
-    for (let c = 0; c < 6; c++) {
-      dash.getRange(14 + r, 1 + c).setFormula(`='Tổng hợp tuần'!${columnLetter_(1+c)}${5+r}`);
-    }
-  }
-  dash.getRange('A13:F13').setFontWeight('bold').setBackground('#d9ead3');
-  const chart = dash.newChart()
-    .setChartType(Charts.ChartType.BAR)
-    .addRange(summary.getRange('B4:C14'))
-    .setPosition(3, 4, 0, 0)
-    .setOption('title', 'Số hộ kiểm tra theo CSKV')
-    .setOption('legend', { position: 'none' })
-    .build();
-  dash.insertChart(chart);
-  dash.autoResizeColumns(1, 6);
+  buildDashboard_(dash);
 
   props.setProperties({
     FORM_ID: form.getId(),
@@ -128,18 +78,111 @@ function setupHeThong() {
   });
 
   Logger.log('FORM NHẬP LIỆU: ' + form.getPublishedUrl());
-  Logger.log('SHEET THEO DÕI: ' + ss.getUrl());
+  Logger.log('SHEET DASHBOARD: ' + ss.getUrl());
   Logger.log('LINK CHỈNH SỬA FORM: ' + form.getEditUrl());
 }
 
-function addNumber_(form, title) {
+function waitForResponseSheet_(ss) {
+  for (let i = 0; i < 15; i++) {
+    const sheet = ss.getSheets().find(s => /Form Responses|Câu trả lời biểu mẫu/i.test(s.getName()));
+    if (sheet) return sheet;
+    Utilities.sleep(1000);
+  }
+  throw new Error('Chua tim thay trang phan hoi cua Google Form. Hay kiem tra lai lien ket Form va Spreadsheet.');
+}
+
+function addInteger_(form, title) {
   form.addTextItem()
     .setTitle(title)
     .setRequired(true)
     .setValidation(FormApp.createTextValidation()
+      .requireWholeNumber()
       .requireNumberGreaterThanOrEqualTo(0)
       .setHelpText('Chỉ nhập số nguyên không âm.')
       .build());
+}
+
+function buildSummarySheet_(sheet, title, dateLabel) {
+  sheet.getRange('A1:F1').merge().setValue(title).setFontWeight('bold').setFontSize(14);
+  sheet.getRange('A2').setValue(dateLabel);
+  if (dateLabel === 'Ngày xem') sheet.getRange('B2').setFormula('=TODAY()');
+  sheet.getRange('B2').setNumberFormat('dd/mm/yyyy');
+  sheet.getRange('A4:F4').setValues([['Mã CSKV','Họ và tên','Lượt hộ kiểm tra','Lượt nhân khẩu','Có mặt','Vắng mặt']]);
+  CSKV.forEach((person, i) => {
+    const row = i + 5;
+    sheet.getRange(row, 1, 1, 2).setValues([[person[0], person[1]]]);
+    const criteria = dateLabel === 'Ngày xem'
+      ? `'Dữ liệu nhập'!$A:$A,">="&$B$2,'Dữ liệu nhập'!$A:$A,"<"&$B$2+1`
+      : `'Dữ liệu nhập'!$A:$A,">="&$B$2,'Dữ liệu nhập'!$A:$A,"<"&$B$2+7`;
+    for (let col = 3; col <= 6; col++) {
+      const sourceCol = columnLetter_(col);
+      sheet.getRange(row, col).setFormula(`=SUMIFS('Dữ liệu nhập'!$${sourceCol}:$${sourceCol},'Dữ liệu nhập'!$B:$B,$A${row},${criteria})`);
+    }
+  });
+  sheet.getRange('A15:B15').merge().setValue('TOÀN ĐƠN VỊ');
+  sheet.getRange('C15:F15').setFormulas([['=SUM(C5:C14)','=SUM(D5:D14)','=SUM(E5:E14)','=SUM(F5:F14)']]);
+  sheet.getRange('A4:F4').setFontWeight('bold').setBackground('#d9ead3');
+  sheet.getRange('A15:F15').setFontWeight('bold').setBackground('#fff2cc');
+  sheet.setFrozenRows(4);
+  sheet.autoResizeColumns(1, 6);
+}
+
+function buildDashboard_(dash) {
+  dash.getRange('A1:M1').merge()
+    .setValue("DASHBOARD KIỂM TRA CƯ TRÚ - CÔNG AN PHƯỜNG B'LAO")
+    .setFontWeight('bold').setFontSize(16);
+  dash.getRange('A3:B4').setValues([['Ngày xem', ''], ['Tuần bắt đầu (Thứ Hai)', '']]);
+  dash.getRange('B3').setFormula('=TODAY()').setNumberFormat('dd/mm/yyyy');
+  dash.getRange('B4').setFormula('=B3-WEEKDAY(B3,2)+1').setNumberFormat('dd/mm/yyyy');
+  dash.getRange('A6:B6').setValues([['CHỈ TIÊU TRONG NGÀY', 'KẾT QUẢ']]);
+  dash.getRange('A7:A10').setValues([['Lượt hộ kiểm tra'],['Lượt nhân khẩu'],['Có mặt'],['Vắng mặt']]);
+  dash.getRange('B7:B10').setFormulas([
+    ["='Tổng hợp ngày'!C15"],["='Tổng hợp ngày'!D15"],
+    ["='Tổng hợp ngày'!E15"],["='Tổng hợp ngày'!F15"]
+  ]);
+  dash.getRange('D6:E6').setValues([['CHỈ TIÊU TRONG TUẦN', 'KẾT QUẢ']]);
+  dash.getRange('D7:D10').setValues([['Lượt hộ kiểm tra'],['Lượt nhân khẩu'],['Có mặt'],['Vắng mặt']]);
+  dash.getRange('E7:E10').setFormulas([
+    ["='Tổng hợp tuần'!C15"],["='Tổng hợp tuần'!D15"],
+    ["='Tổng hợp tuần'!E15"],["='Tổng hợp tuần'!F15"]
+  ]);
+
+  dash.getRange('A13:F13').merge().setValue('CHI TIẾT THEO CSKV - NGÀY ĐANG CHỌN');
+  dash.getRange('A14:F14').setValues([['Mã CSKV','Họ và tên','Lượt hộ','Lượt nhân khẩu','Có mặt','Vắng mặt']]);
+  dash.getRange('H13:M13').merge().setValue('CHI TIẾT THEO CSKV - TUẦN ĐANG CHỌN');
+  dash.getRange('H14:M14').setValues([['Mã CSKV','Họ và tên','Lượt hộ','Lượt nhân khẩu','Có mặt','Vắng mặt']]);
+  for (let i = 0; i < CSKV.length; i++) {
+    const r = 15 + i;
+    const source = 5 + i;
+    for (let c = 0; c < 6; c++) {
+      dash.getRange(r, 1 + c).setFormula(`='Tổng hợp ngày'!${columnLetter_(1+c)}${source}`);
+      dash.getRange(r, 8 + c).setFormula(`='Tổng hợp tuần'!${columnLetter_(1+c)}${source}`);
+    }
+  }
+
+  dash.getRange('A6:B6').setFontWeight('bold').setBackground('#d9ead3');
+  dash.getRange('D6:E6').setFontWeight('bold').setBackground('#d9ead3');
+  dash.getRange('A14:F14').setFontWeight('bold').setBackground('#d9ead3');
+  dash.getRange('H14:M14').setFontWeight('bold').setBackground('#d9ead3');
+  dash.getRange('A13:F13').setFontWeight('bold');
+  dash.getRange('H13:M13').setFontWeight('bold');
+  dash.getRange('A25:M25').merge().setValue('Lưu ý: “Lượt hộ/nhân khẩu” là số liệu cộng dồn theo từng lần kiểm tra, không phải số hộ hoặc nhân khẩu duy nhất. Mỗi lần/đợt kiểm tra gửi một phiếu.');
+  dash.getRange('A25').setWrap(true).setFontStyle('italic');
+  dash.setFrozenRows(4);
+  dash.autoResizeColumns(1, 13);
+  dash.setColumnWidth(2, 190);
+  dash.setColumnWidth(9, 190);
+}
+
+function onEdit(e) {
+  if (!e || !e.range) return;
+  const sheet = e.range.getSheet();
+  if (sheet.getName() !== 'Dashboard' || e.range.getA1Notation() !== 'B3') return;
+  const date = e.range.getValue();
+  if (!(date instanceof Date) || isNaN(date.getTime())) return;
+  const ss = e.source;
+  ss.getSheetByName('Tổng hợp ngày').getRange('B2').setValue(date);
+  ss.getSheetByName('Tổng hợp tuần').getRange('B2').setValue(date.getTime() - ((date.getDay() + 6) % 7) * 86400000);
 }
 
 function columnLetter_(column) {
