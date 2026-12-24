@@ -183,9 +183,9 @@ function buildDashboard_(dash) {
     ['Phiếu hợp lệ'], ['Phiếu cần kiểm tra'], ['CSKV chưa nhận báo cáo']
   ]);
   dash.getRange('H7:H9').setFormulas([
-    ["=COUNTIF('" + SHEET_DATA + "'!J2:J,\"Đúng\")"],
-    ["=COUNTIF('" + SHEET_DATA + "'!J2:J,\"Lệch\")"],
-    ['=COUNTIF(A15:A24,0)']
+    ["=COUNTIFS('" + SHEET_DATA + "'!J2:J,\"Đúng\",'" + SHEET_DATA + "'!A2:A,\">=\"&$B$3,'" + SHEET_DATA + "'!A2:A,\"<\"&$B$3+1)"],
+    ["=COUNTIFS('" + SHEET_DATA + "'!J2:J,\"Lệch\",'" + SHEET_DATA + "'!A2:A,\">=\"&$B$3,'" + SHEET_DATA + "'!A2:A,\"<\"&$B$3+1)"],
+    ['=COUNTIF(C15:C24,0)']
   ]);
   dash.getRange('G10').setValue('Ghi chú');
   dash.getRange('H10').setValue('Đối chiếu tổng nhân khẩu = có mặt + vắng mặt');
