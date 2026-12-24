@@ -19,7 +19,7 @@
 ## C. Ban Chỉ huy xem Dashboard
 - Mở Google Sheets, chọn tab Dashboard.
 - Ô B3 là ngày xem. Thay đổi B3 để xem số liệu của ngày bất kỳ.
-- B4 tự xác định ngày thứ Hai đầu tuần chứa ngày đang xem.
+- B4 tự xác định ngày thứ Sáu đầu tuần chứa ngày đang xem.
 - Khối bên trái hiển thị số liệu ngày; khối bên phải hiển thị số liệu tuần.
 - Hai bảng bên dưới thể hiện kết quả theo từng CSKV.
 - Các tab Tổng hợp ngày và Tổng hợp tuần là bảng tính nền, được Dashboard tham chiếu tự động.
@@ -27,7 +27,7 @@
 ## D. Đọc cảnh báo và hiểu số liệu
 - Tab Dữ liệu nhập, cột Kiểm tra: "Đúng" khi Có mặt + Vắng mặt = Tổng nhân khẩu; "Lệch" khi không bằng nhau.
 - "Lượt hộ kiểm tra" và "Lượt nhân khẩu" là tổng các phiếu gửi trong kỳ. Nếu một hộ/nhân khẩu được ghi nhận ở nhiều đợt thì sẽ được cộng nhiều lần; không diễn giải thành số hộ hoặc nhân khẩu duy nhất.
-- Tuần được tính từ thứ Hai đến hết Chủ nhật.
+- Kỳ tuần được tính từ thứ Sáu đến hết thứ Năm tuần kế tiếp.
 
 ## E. Quản trị và bảo mật
 - Không chia sẻ Sheet công khai. Ban Chỉ huy chỉ cần quyền Viewer.
