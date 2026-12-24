@@ -3,11 +3,11 @@
 Bộ công cụ tạo Google Form và Google Sheets để 10 CSKV nhập số liệu sau mỗi lần/đợt kiểm tra cư trú. Mã nguồn được quản lý theo nhánh Git riêng; dữ liệu thật chỉ lưu trong Google Sheets của đơn vị.
 
 ## Chức năng
-- Google Form tối giản: mã CSKV, số hộ, tổng nhân khẩu, có mặt, vắng mặt.
+- Google Form tối giản: mã CSKV, số hộ, tổng nhân khẩu, có mặt, vắng mặt, số hồ sơ/tài liệu đã số hoá.
 - Mỗi lần/đợt kiểm tra gửi một phiếu; không ghi đè dữ liệu cũ.
 - Google Sheets tự ghi thời gian, tự nhận diện họ tên CSKV, tính tuần từ thứ Sáu đến thứ Năm.
 - Dashboard có số liệu trong ngày và trong tuần; đổi ngày xem tại ô `Dashboard!B3`.
-- Bảng chi tiết theo từng CSKV cho cả ngày và tuần.
+- Bảng chi tiết theo từng CSKV cho cả ngày và tuần, có tổng số hồ sơ/tài liệu đã số hoá.
 - Cột kiểm tra cảnh báo khi Có mặt + Vắng mặt khác Tổng nhân khẩu.
 - Dữ liệu tổng hợp là tổng lượt ghi nhận; không phải số hộ/nhân khẩu duy nhất nếu một địa bàn được kiểm tra nhiều lần.
 
