@@ -38,7 +38,9 @@ function repairExistingSystem() {
   data.getRange('H2').setFormula(
     '=ARRAYFORMULA(IF(A2:A="","",INT(A2:A)-MOD(WEEKDAY(INT(A2:A))-4,7)))'
   );
-  data.getRange('I2').setFormula(\n    '=ARRAYFORMULA(IF(B2:B="","",B2:B))'\n  );
+  data.getRange('I2').setFormula(
+    '=ARRAYFORMULA(IF(B2:B="","",B2:B))'
+  );
   data.getRange('J2').setFormula(
     '=ARRAYFORMULA(IF(A2:A="","",IF(E2:E+F2:F=D2:D,"Đúng","Lệch")))'
   );
