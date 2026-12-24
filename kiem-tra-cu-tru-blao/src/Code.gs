@@ -1,7 +1,7 @@
 /**
  * THEO DOI KIEM TRA CU TRU - CONG AN PHUONG B'LAO
  * Chay setupHeThong() mot lan de tao Google Form va Google Sheets.
- * Dashboard: chon ngay tai Dashboard!B3; tu dong tinh ngay va tuan (Thu Sau den Thu Nam).
+ * Dashboard: chon ngay tai Dashboard!B3; tu dong tinh ngay va tuan (Thu Tu den Thu Ba).
  */
 const CSKV = [
   ['01', 'Trương Hồng Quang'],
@@ -52,7 +52,7 @@ function setupHeThong() {
     'Thời gian gửi', 'Mã số CSKV', 'Số hộ', 'Tổng nhân khẩu',
     'Có mặt', 'Vắng mặt', 'Số hồ sơ/tài liệu đã số hoá', 'Tuần bắt đầu', 'Họ tên CSKV', 'Kiểm tra'
   ]]);
-  responseSheet.getRange('H2').setFormula('=ARRAYFORMULA(IF(A2:A="","",INT(A2:A)-MOD(WEEKDAY(INT(A2:A))-6,7)))');
+  responseSheet.getRange('H2').setFormula('=ARRAYFORMULA(IF(A2:A="","",INT(A2:A)-MOD(WEEKDAY(INT(A2:A))-4,7)))');
   responseSheet.getRange('I2').setFormula('=ARRAYFORMULA(IF(B2:B="","",SWITCH(B2:B,"01","Trương Hồng Quang","02","Vũ Mạnh Đông","03","Vũ Việt Đức","04","Đặng Đình Đức","05","Đinh Gia Bảo","06","Hoàng Xuân Trường","07","Trần Mạnh Hà","08","Lương Minh Thiện Hoàng","09","Nguyễn Đăng Quyền","10","Phan Văn Thảo","Không xác định")))');
   responseSheet.getRange('J2').setFormula('=ARRAYFORMULA(IF(A2:A="","",IF(E2:E+F2:F=D2:D,"Đúng","Lệch")))');
   responseSheet.getRange('A:A').setNumberFormat('dd/mm/yyyy hh:mm');
@@ -64,8 +64,8 @@ function setupHeThong() {
   buildSummarySheet_(daily, 'TỔNG HỢP KẾT QUẢ KIỂM TRA CƯ TRÚ THEO NGÀY', 'Ngày xem');
 
   const weekly = ss.insertSheet('Tổng hợp tuần');
-  buildSummarySheet_(weekly, 'TỔNG HỢP KẾT QUẢ KIỂM TRA CƯ TRÚ THEO TUẦN', 'Tuần bắt đầu (Thứ Sáu)');
-  weekly.getRange('B2').setFormula('=TODAY()-MOD(WEEKDAY(TODAY())-6,7)');
+  buildSummarySheet_(weekly, 'TỔNG HỢP KẾT QUẢ KIỂM TRA CƯ TRÚ THEO TUẦN', 'Tuần bắt đầu (Thứ Tư)');
+  weekly.getRange('B2').setFormula('=TODAY()-MOD(WEEKDAY(TODAY())-4,7)');
 
   const dash = ss.insertSheet('Dashboard', 0);
   buildDashboard_(dash);
@@ -136,7 +136,7 @@ function buildDashboard_(dash) {
     .setFontWeight('bold').setFontSize(16);
   dash.getRange('A3:B4').setValues([['Ngày xem', ''], ['Tuần bắt đầu (Thứ Sáu)', '']]);
   dash.getRange('B3').setFormula('=TODAY()').setNumberFormat('dd/mm/yyyy');
-  dash.getRange('B4').setFormula('=B3-MOD(WEEKDAY(B3)-6,7)').setNumberFormat('dd/mm/yyyy');
+  dash.getRange('B4').setFormula('=B3-MOD(WEEKDAY(B3)-4,7)').setNumberFormat('dd/mm/yyyy');
   dash.getRange('A6:B6').setValues([['CHỈ TIÊU TRONG NGÀY', 'KẾT QUẢ']]);
   dash.getRange('A7:A11').setValues([['Lượt hộ kiểm tra'],['Lượt nhân khẩu'],['Có mặt'],['Vắng mặt'],['Hồ sơ/tài liệu số hoá']]);
   dash.getRange('B7:B11').setFormulas([
@@ -185,7 +185,7 @@ function onEdit(e) {
   if (!(date instanceof Date) || isNaN(date.getTime())) return;
   const ss = e.source;
   ss.getSheetByName('Tổng hợp ngày').getRange('B2').setValue(date);
-  ss.getSheetByName('Tổng hợp tuần').getRange('B2').setValue(new Date(date.getFullYear(), date.getMonth(), date.getDate() - ((date.getDay() + 2) % 7)));
+  ss.getSheetByName('Tổng hợp tuần').getRange('B2').setValue(new Date(date.getFullYear(), date.getMonth(), date.getDate() - ((date.getDay() + 4) % 7)));
 }
 
 function columnLetter_(column) {
